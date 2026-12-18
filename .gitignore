@@ -1,0 +1,6 @@
+node_modules/
+dist/
+preview*.png
+test-results/
+*.log
+.cache/

@@ -1,0 +1,7 @@
+﻿node_modules
+dist
+.cache
+test-results
+preview*.png
+.git
+*.log

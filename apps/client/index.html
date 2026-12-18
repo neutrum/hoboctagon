@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hoboctagon • Bratislava Deathmatch</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <filter id="wear" x="-10%" y="-10%" width="120%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency=".26 .36" numOctaves="3" seed="33" result="n" />
+          <feColorMatrix
+            in="n"
+            type="matrix"
+            values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 19 -5.3"
+            result="a"
+          />
+          <feComposite in="SourceGraphic" in2="a" operator="in" result="worn" />
+          <feDisplacementMap in="worn" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke-width="4" /></symbol>
+        <symbol id="enter" viewBox="0 0 24 24"><path d="M13 3h8v18h-8M1 12h14M9 6l6 6-6 6" /></symbol>
+        <symbol id="target" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 0v7m0 10v7M0 12h7m10 0h7M11 12h2" />
+        </symbol>
+        <symbol id="gear" viewBox="0 0 24 24">
+          <path
+            d="M9 2h6l.6 3 2 1L21 5l2 5-2.6 2v1l2.2 2-2.6 5-3-1-2 1-.5 2h-5L9 20l-2-1-3 1-2.5-5L4 13v-2L1.5 9 4 4.5 7 6l2-1z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor" />
+          <path d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="muted" viewBox="0 0 24 24">
+          <path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor" />
+          <path d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13z" />
+          <circle cx="12" cy="9" r="2" />
+        </symbol>
+        <symbol id="chev" viewBox="0 0 24 24">
+          <path d="m4 5 6 7-6 7m9-14 6 7-6 7" stroke-width="3.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <main id="home">
+      <div id="sparks"></div>
+      <div class="tools">
+        <button id="soundbtn" aria-label="Toggle sound">
+          <svg><use href="#sound" /></svg></button
+        ><button id="full" aria-label="Toggle fullscreen">
+          <svg><use href="#expand" /></svg>
+        </button>
+      </div>
+      <section id="title">
+        <h1 aria-label="Hoboctagon">
+          <svg viewBox="0 0 940 191" id="logo" role="img" aria-label="Hoboctagon">
+            <g transform="skewX(-5) translate(16,6)"><g id="letters" fill-rule="evenodd"></g></g>
+            <path
+              fill="#f3411b"
+              d="M0 174L103 161 89 165 335 157 262 162 666 157 608 160 930 165 849 168 900 171 712 170 749 173 334 171 62 186 117 178 14 181 49 175Z"
+              filter="url(#wear)"
+            />
+          </svg>
+        </h1>
+        <p>NO HOME. NO MERCY. <strong>ONLY FRAGS.</strong></p>
+        <nav>
+          <button class="primary" data-mode="create">
+            <svg><use href="#plus" /></svg>Create room<svg class="chev"><use href="#chev" /></svg>
+          </button>
+          <button data-mode="join">
+            <svg><use href="#enter" /></svg>Join room<svg class="chev"><use href="#chev" /></svg>
+          </button>
+          <button data-mode="practice">
+            <svg><use href="#target" /></svg>Solo practice<svg class="chev"><use href="#chev" /></svg>
+          </button>
+          <button id="options">
+            <svg><use href="#gear" /></svg>Settings<svg class="chev"><use href="#chev" /></svg>
+          </button>
+        </nav>
+      </section>
+      <footer>
+        <span id="status">Connecting</span><span class="version">v0.2.3</span
+        ><span class="map"
+          ><svg><use href="#pin" /></svg>Pentagon, Vrakuňa <b>/</b> Bratislava</span
+        >
+      </footer>
+    </main>
+    <section id="game" hidden>
+      <canvas id="world"></canvas><canvas id="overlay"></canvas>
+      <div id="red"></div>
+      <div id="direction" hidden></div>
+      <div id="slots"></div>
+      <div id="top"></div>
+      <div id="feed"></div>
+      <div id="note"></div>
+      <div id="near"></div>
+      <div id="hud"></div>
+      <div id="prompt"></div>
+      <div id="center"></div>
+      <div id="wheel" hidden></div>
+      <div id="scores" class="panel" hidden></div>
+    </section>
+    <dialog id="panel" class="panel"></dialog>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

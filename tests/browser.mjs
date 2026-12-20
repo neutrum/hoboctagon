@@ -33,6 +33,7 @@ try {
   await host.click('[aria-label="Boris"]')
   await host.click('#go')
   await host.waitForFunction(() => document.querySelector('#top').textContent.includes('WAITING'))
+  assert(await host.isHidden('#touch-pad'))
   const code = (await host.textContent('#top')).split(' ')[1]
   console.log('Created room', code)
   assert.match(code, /^[A-F0-9]{6}$/)

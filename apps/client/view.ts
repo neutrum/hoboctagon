@@ -259,6 +259,9 @@ export class View {
     this.ctx.canvas.width = width
     this.ctx.canvas.height = height
     this.camera.aspect = width / height
+    // Keep about 60 degrees of horizontal vision on portrait screens.
+    const portraitFov = 2 * Math.atan(Math.tan(Math.PI / 6) / this.camera.aspect)
+    this.camera.fov = clamp(T.MathUtils.radToDeg(portraitFov), 82, 108)
     this.camera.updateProjectionMatrix()
   }
   effect(e: Effect, id: string, t: number, gore: boolean) {
@@ -340,6 +343,8 @@ export class View {
     const gun = equipped(p)
     const elapsed = gun && this.firedStyle === recipes[gun.id].style ? t - this.firedAt : Infinity
     const pose = weaponPose(p, t, elapsed)
+    // The portrait slot bar no longer covers the bottom of the weapon art.
+    if (cam.aspect < 1) pose.y += Math.round(37 * Math.min(1, (1 - cam.aspect) * 2.5))
     this.fx.render(cam, g, p.id, t, alpha, pose)
     this.particles = this.particles.filter((a) => {
       if (a.until < t) {

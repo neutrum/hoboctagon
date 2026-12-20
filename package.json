@@ -1,6 +1,6 @@
 {
   "name": "hoboctagon",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,7 @@
     "start": "node apps/server/main.ts",
     "test": "vitest run",
     "smoke": "node tests/browser.mjs",
+    "touch": "node tests/touch.mjs",
     "soak": "node tests/soak.mjs",
     "network": "node tests/network.mjs",
     "arsenal": "node tests/arsenal.mjs"

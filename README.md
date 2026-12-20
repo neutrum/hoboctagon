@@ -1,6 +1,6 @@
 # Hoboctagon
 
-A desktop-browser deathmatch for two to eight players in an original, fictionalized Bratislava courtyard. Solo practice includes a CPU opponent. All players get the same stats.
+A browser deathmatch for two to eight players in an original, fictionalized Bratislava courtyard. Solo practice includes a CPU opponent. All players get the same stats.
 
 ## Play locally
 
@@ -12,15 +12,25 @@ npm run build
 npm start
 ```
 
-Open [localhost:8787](http://localhost:8787) in a desktop browser with WebGL 2 and a mouse. For development, run `npm run dev` instead of building and starting separately. Restart it after editing server or shared simulation code.
+Open [localhost:8787](http://localhost:8787) in a WebGL 2 browser. Mouse and keyboard players can share rooms with players on phones and tablets. For development, run `npm run dev` instead of building and starting separately. Restart it after editing server or shared simulation code.
 
-- **Solo practice** starts an untimed fight against Rudo with The Landlord in slot 2 and the Slovak Railgun in slot 3. Drop a gun with G to free a crafting slot.
-- **Create room** starts a private warmup. Press Esc to copy an invite link or read the six-character room code. The second player starts a fresh round.
+- **Solo practice** starts an untimed fight against Rudo with The Landlord in slot 2 and the Slovak Railgun in slot 3. Drop an equipped gun with G or the **Drop** button in **Craft** to free a slot.
+- **Create room** starts a private warmup. Press Esc or tap the pause icon to copy an invite link or read the six-character room code. The second player starts a fresh round.
 - **Join room** accepts the code on the same server. An invite URL pre-fills it. Each round ends at 30 frags or ten minutes. A tie continues until one player leads. The results stay up for 15 seconds before the next round.
 
 An invitation with `localhost` only works on that computer. For LAN play, open the host computer's LAN address on port 8787 before copying the link. Internet play requires a reachable host. No public game service or accounts are included.
 
-## Controls
+## Touch controls
+
+On phones and tablets with a primary touch screen, the game shows touch controls automatically. Both orientations work. Landscape gives you more room to see approaching players.
+
+- Drag the left stick to move. Push it to the outer ring to sprint.
+- Drag on open space to aim. You can also drag on **Fire** or **Alt** while shooting. **Alt** is the slower heavy attack. Adjust aim sensitivity in Settings.
+- Tap **Jump** to jump or **Load** to reload. Aim down and fire The Landlord at your feet to rocket jump.
+- Tap a numbered weapon along the bottom to equip it. Open **Craft** to select parts and build. To free a slot, equip a gun and tap **Drop** inside **Craft**. Hold **Take** as you approach a dropped weapon.
+- Hold the trophy for scores. Tap the pause icon for the invite link, settings or the option to leave. The server keeps running while the menu is open.
+
+## Mouse and keyboard
 
 | Input | Action |
 | --- | --- |
@@ -39,7 +49,7 @@ Click inside the game if the mouse is free after returning to the tab. Opening a
 
 ## Crafting
 
-In multiplayer you start with a wrench, a pipe and a scrap shooter. Press **Q then Enter** to make your first gun. Crafting takes 0.75 seconds. Walk over cases to collect more parts, health, armor or ammo. Use the wheel to select a base, a module and optionally a modifier. Click the selected modifier again to remove it. You can carry two crafted guns. Drop one before making a third.
+In multiplayer you start with a wrench, a pipe and a scrap shooter. Press **Q then Enter** or tap **Craft** and **Build** to make your first gun. Crafting takes 0.75 seconds. Walk over cases to collect more parts, health, armor or ammo. Use the wheel to select a base, a module and optionally a modifier. Click the selected modifier again to remove it. You can carry two crafted guns. Drop one before making a third.
 
 | Base | Scrap shooter | Pressure blaster | Electric coil |
 | --- | --- | --- | --- |
@@ -69,6 +79,7 @@ This is a prototype for friend groups. Room codes are invitations, not authentic
 - `npm test` runs the simulation suite without a running server.
 - Run the following against a separate, running production server at the default URL or set the `URL` environment variable.
 - `npm run smoke` uses headless Chromium and saves screenshots under `test-results/`. Run `npx playwright install chromium` first if the browser is missing.
+- `npm run touch` runs touch-enabled Chromium in both orientations, checks simultaneous movement, aiming, jumping and shooting, and joins a touch player and a desktop player in one room.
 - `npm run network` checks two clients with 100 ms artificial round-trip delay, a shared frag, reconnects and room capacity. Set `FULL_MATCH=1` for a 30-frag round and automatic restart.
 - `npm run soak` runs eight scripted clients for 30 minutes plus room cleanup. Set `SECONDS` to override the duration. Run against an idle test instance so the before/after room counts are meaningful.
 

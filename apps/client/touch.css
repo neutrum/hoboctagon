@@ -1,0 +1,439 @@
+/* Keep browser gestures and text selection outside the playing surface. */
+.touch #game,
+.touch #home {
+  height: 100dvh;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch #game,
+.touch #touch-pad * {
+  touch-action: none;
+}
+.touch button {
+  touch-action: manipulation;
+}
+.touch .panel {
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.touch input[type='text'],
+.touch select {
+  font-size: 16px;
+}
+.touch .tools {
+  right: max(3%, env(safe-area-inset-right));
+  top: max(4%, env(safe-area-inset-top));
+}
+.touch .tools button,
+.touch .close {
+  min-width: 40px;
+  min-height: 40px;
+}
+.touch nav button {
+  min-height: 40px;
+}
+.touch footer {
+  bottom: max(3%, env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .touch #title {
+    width: min(52vw, 95dvh);
+    left: max(6.5%, env(safe-area-inset-left));
+    top: 46%;
+  }
+  .touch #title p {
+    font-size: min(1.5vw, 2.8dvh);
+  }
+  .touch nav {
+    width: 75%;
+    margin-top: 5%;
+  }
+  .touch nav button {
+    height: 11dvh;
+    font-size: min(2.5vw, 4.3dvh);
+  }
+  .touch .panel {
+    width: min(46rem, 93vw);
+    padding: 1rem 1.5rem;
+  }
+  .touch .fighters {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .touch h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.3em;
+  }
+  .touch label,
+  .touch .label,
+  .touch .action {
+    margin-top: 0.7rem;
+  }
+  .touch .close {
+    top: 0.4rem;
+    right: 0.5rem;
+  }
+}
+.touch #game {
+  --side: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: max(2.5dvh, env(safe-area-inset-top));
+  --bottom: max(3.2dvh, env(safe-area-inset-bottom));
+  --unit: clamp(44px, min(14dvh, 8vw), 76px);
+  --control: clamp(40px, 11.5dvh, 56px);
+}
+#touch-pad {
+  position: absolute;
+  inset: var(--top) var(--side) var(--bottom);
+  color: #ffebcb;
+}
+#touch-pad button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: var(--control);
+  border: 1px solid #ffe6bc78;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px #0f0b1480, 0 2px 3px #10091466;
+  background: linear-gradient(160deg, #332e3cce, #0d0b14ce);
+  text-shadow: 1px 1px 2px black;
+  text-transform: uppercase;
+  font-size: clamp(11px, 2.7dvh, 15px);
+}
+#touch-pad svg {
+  width: 1.65em;
+  height: 1.65em;
+  pointer-events: none;
+}
+#touch-pad button.held,
+#touch-pad button[data-input='click']:active {
+  border-color: #ffb364;
+  color: #fff3d4;
+  background: #c33b18dc;
+}
+.match-buttons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 6px;
+}
+.match-buttons button {
+  width: var(--control);
+}
+#touch-pad #touch-craft {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 0 0.9em;
+  border-color: #ff8050;
+}
+#touch-craft svg {
+  color: #ff8355;
+}
+#stick {
+  position: absolute;
+  bottom: 5%;
+  left: 2.5%;
+  width: clamp(108px, min(36dvh, 23vw), 208px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #100e1959 46%, #14101c98 47% 65%, #180e1a66 66%);
+  border: 2px solid #ffeaca87;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #16091288, inset 0 0 0 4px #0b08144f;
+}
+#stick svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  color: #fff0d6bf;
+}
+#stick i {
+  width: 40%;
+  aspect-ratio: 1;
+  border: 2px solid #ffe7c0bf;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #ffecca99, #ac9b97a1);
+  box-shadow: inset 0 -4px 0 #140e1855, 0 3px 6px #0006;
+}
+#stick.held i {
+  background: #eb6028de;
+}
+#stick.sprinting,
+#stick.sprinting .sprint-mark {
+  color: #ff7b32;
+  border-color: currentColor;
+  stroke-width: 4;
+}
+#touch-pad #take {
+  position: absolute;
+  bottom: calc(8% + clamp(108px, min(36dvh, 23vw), 208px));
+  left: 0;
+  max-width: 33%;
+  color: #ffc676;
+  border-color: currentColor;
+}
+.touch-slots {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+}
+#touch-pad .touch-slots button {
+  width: clamp(68px, 12.5vw, 144px);
+  font-size: clamp(10px, 1.35vw, 14px);
+  padding: 3px 5px;
+  line-height: 1.1;
+}
+.touch-slots b {
+  color: var(--weapon);
+  font-size: 1.5em;
+}
+#touch-pad .touch-slots button.active {
+  border-color: var(--weapon);
+  background: #19131ded;
+}
+.combat-buttons {
+  position: absolute;
+  bottom: 2%;
+  right: 1%;
+  width: calc(3.3 * var(--unit));
+  height: calc(3.3 * var(--unit));
+  pointer-events: none;
+}
+#touch-pad .combat-buttons button {
+  pointer-events: auto;
+  position: absolute;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 50%;
+  height: var(--unit);
+  width: var(--unit);
+  font-size: clamp(10px, calc(var(--unit) * 0.20), 14px);
+  padding: 0;
+}
+#touch-pad [data-input='Space'] {
+  right: 0;
+  top: 0;
+}
+#touch-pad [data-input='KeyR'] {
+  right: 0;
+  bottom: 0;
+}
+#touch-pad [data-input='heavy'] {
+  left: 0;
+  bottom: 0;
+}
+#touch-pad .combat-buttons [data-input='fire'] {
+  right: 17%;
+  bottom: 25%;
+  width: 46%;
+  height: 46%;
+  font-size: clamp(13px, calc(var(--unit) * 0.26), 20px);
+  border: 2px solid #ffc077;
+  background: radial-gradient(circle, #c73f19dd 56%, #471619ce 58% 64%, #ff6833ce 66%);
+  box-shadow: 0 0 0 3px #140b1266, 0 3px 9px #0d0915a6;
+}
+#touch-pad .combat-buttons [data-input='fire'].held {
+  background: #ff7330ed;
+  border-color: #fff7da;
+}
+.touch #hud {
+  top: var(--top);
+  bottom: auto;
+  height: var(--control);
+  border-width: 2px;
+  background: #181320d9;
+  pointer-events: none;
+}
+.touch #hud div {
+  padding: 0 0.7vw;
+  min-width: 6vw;
+  border-width: 1px;
+  font-size: clamp(9px, 1.25vw, 13px);
+}
+.touch #hud strong {
+  font-size: clamp(17px, 4.6dvh, 26px);
+}
+.touch #hud .gun,
+.touch #slots {
+  display: none;
+}
+.touch #top {
+  top: calc(var(--top) + var(--control) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(11px, 2.9dvh, 16px);
+  white-space: nowrap;
+  padding: 0.25em 0.6em;
+}
+.touch #feed {
+  right: var(--side);
+  top: calc(var(--top) + var(--control) + 6px);
+  max-width: 32vw;
+  font-size: clamp(10px, 1.4vw, 14px);
+}
+.touch #note {
+  top: 30%;
+  font-size: clamp(14px, 4dvh, 20px);
+}
+.touch #near:not(:empty) {
+  left: var(--side);
+  bottom: auto;
+  top: calc(var(--top) + var(--control) + 6px);
+  max-width: 27vw;
+  font-size: 11px;
+}
+.touch #prompt {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bottom) + var(--control) + 6px);
+  text-align: center;
+  font-size: clamp(10px, 1.45vw, 14px);
+}
+.touch #scores {
+  padding: 1rem;
+  max-height: 92dvh;
+  pointer-events: none;
+}
+.touch #scores td,
+.touch #scores th {
+  padding: 0.4em;
+}
+.touch #game:has(#wheel:not([hidden])) :is(#touch-pad, #hud, #top, #feed) {
+  display: none;
+}
+/* Use the same recipes and part buttons in a three-column touch layout. */
+.touch #wheel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.8fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  width: min(740px, 100vw - 2 * var(--side));
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  aspect-ratio: auto;
+  background: #100d18f2;
+  padding: 10px;
+  border-top: 3px solid var(--orange);
+  box-shadow: 0 5px 32px #000a;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.touch #wheel button,
+.touch #wheel .core {
+  position: static;
+  transform: none;
+  width: 100%;
+  font-size: clamp(11px, 1.65vw, 15px);
+  margin: 0;
+}
+.touch #wheel > button {
+  min-height: 48px;
+  padding: 4px;
+}
+.touch #wheel > button img {
+  width: clamp(28px, 8dvh, 52px);
+}
+.touch #wheel .core {
+  grid-area: 1 / 4 / 4 / 5;
+  align-self: center;
+  padding: 0 4px;
+  line-height: 1.35;
+}
+.touch #wheel .core strong {
+  font: normal 1.35em var(--display);
+  text-transform: uppercase;
+}
+.touch #wheel .core button {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 5px;
+}
+.touch #wheel #close-craft,
+.touch #wheel #drop {
+  background: #211d2b;
+}
+@media (orientation: portrait) {
+  .touch #game {
+    --side: max(3vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --unit: clamp(46px, 13vw, 72px);
+    --control: clamp(40px, 11vw, 56px);
+  }
+  .touch #hud {
+    top: calc(var(--top) + var(--control) + 9px);
+  }
+  .touch #hud div {
+    padding: 0 2vw;
+    min-width: 14vw;
+  }
+  .touch #hud strong {
+    font-size: clamp(18px, 5vw, 28px);
+  }
+  .touch #top {
+    top: var(--top);
+    display: grid;
+    align-items: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+    height: var(--control);
+    padding: 0 3px;
+    font-size: 12px;
+    border: 0;
+    max-width: calc(100vw - 2 * var(--side) - 2 * max(105px, 2 * var(--control) + 10px));
+  }
+  .touch #feed,
+  .touch #near:not(:empty) {
+    top: calc(var(--top) + 2 * var(--control) + 16px);
+    max-width: 48vw;
+    font-size: 10px;
+  }
+  .touch #prompt {
+    bottom: 39%;
+    max-width: 75%;
+  }
+  #stick {
+    left: 1%;
+    width: 37vw;
+    bottom: calc(var(--control) + 6dvh);
+  }
+  #touch-pad #take {
+    bottom: calc(var(--control) + 8dvh + 37vw);
+    max-width: 45%;
+  }
+  .combat-buttons {
+    bottom: calc(var(--control) + 4dvh);
+    right: 0;
+  }
+  #touch-pad .touch-slots button {
+    width: 28vw;
+    font-size: 12px;
+  }
+  .touch #wheel {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .touch #wheel .core {
+    grid-area: 4 / 1 / 5 / 4;
+    font-size: 14px;
+    padding: 6px;
+  }
+  .touch #scores {
+    font-size: clamp(9px, 2.65vw, 13px);
+  }
+}
+@media (orientation: portrait) and (max-width: 370px) {
+  #touch-craft svg {
+    display: none;
+  }
+  .touch #top {
+    max-width: calc(100vw - 2 * var(--side) - 184px);
+    font-size: 11px;
+  }
+}

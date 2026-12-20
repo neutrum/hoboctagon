@@ -1,5 +1,6 @@
 import { itemSprite, ready, palette } from './art.ts'
 import { menu, modal, panel, el, html, close, face, options } from './menu.ts'
+import { codes, heavy, primary, touchControls, touchMode } from './input.ts'
 import { View } from './view.ts'
 import { settings, sound, voice } from './audio.ts'
 import { distance, move, clamp, DT, type Input } from '../../packages/map.ts'
@@ -42,9 +43,24 @@ let scores = false,
   noteUntil = 0
 const feed: { text: string; until: number }[] = []
 const game = el('game')
+const touch = touchMode
+  ? touchControls(
+      el('touch-pad'),
+      () => !!p && !!g && g.phase !== 'results' && !paused && !wheel,
+      (dx, dy) => aim(dx * 1.1, dy * 1.1),
+    )
+  : undefined
+const touchSlots = document.querySelectorAll<HTMLButtonElement>('.touch-slots button')
+if (touch) {
+  document.body.classList.add('touch')
+  el('touch-pad').hidden = false
+  el('touch-menu').onclick = pause
+  el('touch-craft').onclick = toggle
+}
 const resize = () => view?.resize(settings.resolution)
 window.addEventListener('resize', resize)
 function clear() {
+  touch?.reset()
   keys = tap = 0
   scores = false
   craft = undefined
@@ -53,6 +69,7 @@ function unlock() {
   if (document.pointerLockElement) document.exitPointerLock()
 }
 function lock() {
+  if (touch || !game.requestPointerLock) return
   void game.requestPointerLock()?.catch(() => {
     el('prompt').textContent = 'Click to capture mouse'
   })
@@ -127,6 +144,7 @@ function receive(state: State) {
   prev = g
   g = state
   snapshot = now
+  if (state.phase === 'results' && prev?.phase !== 'results') clear()
   if (reset) {
     if (state.phase === 'playing') feed.length = 0
     queued = []
@@ -261,31 +279,43 @@ function hud(state: State, q: Player, t: number) {
         : state.phase === 'overtime'
           ? 'SUDDEN DEATH'
           : clock(state.time) + ' / 30 FRAGS'
-  el('top').textContent = mode
+  el('top').textContent = touch && state.phase === 'waiting' ? 'ROOM ' + code + ' · WAITING' : mode
   while (feed.length && feed[0].until < t) feed.shift()
   el('feed').innerText = feed
-    .slice(-5)
+    .slice(touch ? -2 : -5)
     .map((f) => f.text)
     .join('\n')
   if (t > noteUntil) el('note').textContent = ''
   el('direction').hidden = view.hurt <= t || dead
   el('red').style.opacity = view.hurt > t ? '1' : '0'
-  html(
-    'slots',
-    q.guns
-      .map((w, i) =>
-        w || !i
-          ? '<span class="' +
-            (q.slot === i ? 'active' : '') +
-            '">' +
-            (w ? recipes[w.id].name : 'Wrench') +
-            ' [' +
-            (i + 1) +
-            ']</span>'
-          : '',
-      )
-      .join(''),
-  )
+  if (touch) {
+    touchSlots.forEach((button, i) => {
+      const w = q.guns[i]
+      const name = w ? recipes[w.id].name : i ? 'Empty' : 'Wrench'
+      const label = button.querySelector('span')!
+      if (label.textContent !== name) label.textContent = name
+      button.disabled = !!i && !w
+      button.classList.toggle('active', q.slot === i)
+      button.style.setProperty('--weapon', palette[w ? recipes[w.id].style : 'melee'])
+    })
+  } else {
+    html(
+      'slots',
+      q.guns
+        .map((w, i) =>
+          w || !i
+            ? '<span class="' +
+              (q.slot === i ? 'active' : '') +
+              '">' +
+              (w ? recipes[w.id].name : 'Wrench') +
+              ' [' +
+              (i + 1) +
+              ']</span>'
+            : '',
+        )
+        .join(''),
+    )
+  }
   html(
     'hud',
     '<div>HEALTH<strong>' +
@@ -313,7 +343,7 @@ function hud(state: State, q: Player, t: number) {
   el('prompt').textContent =
     wheel || result
       ? ''
-      : !document.pointerLockElement
+      : !touch && !document.pointerLockElement
         ? 'Click to capture mouse'
         : q.craft
           ? 'Assembling…'
@@ -321,22 +351,36 @@ function hud(state: State, q: Player, t: number) {
             ? 'Reloading…'
             : r?.style === 'rocket'
               ? 'Fire at your feet • Rocket jump'
-              : state.phase === 'waiting'
-                ? 'Esc • Copy invite link   /   Q • Craft'
-                : !q.guns[1] && !q.guns[2]
-                  ? 'Q • Craft weapon'
-                  : 'Q • Craft    Tab • Scores'
-  const item = state.items
+              : touch
+                ? ''
+                : state.phase === 'waiting'
+                  ? 'Esc • Copy invite link   /   Q • Craft'
+                  : !q.guns[1] && !q.guns[2]
+                    ? 'Q • Craft weapon'
+                    : 'Q • Craft    Tab • Scores'
+  const nearby = state.items
     .filter((l) => l.ready <= state.tick && distance(l, q) < 3.3)
-    .sort((a, b) => distance(a, q) - distance(b, q))[0]
+    .sort((a, b) => distance(a, q) - distance(b, q))
+  const item = nearby[0]
   el('near').textContent =
-    !item || wheel || result || !q.hp
+    !item || wheel || result || !q.hp || (touch && item.weapon)
       ? ''
       : item.weapon
         ? '[E] ' + recipes[item.weapon.id].name
         : lootNames[item.kind]
-  el('scores').hidden = !result && !scores
-  if (result || scores) {
+  if (touch) {
+    const take = el('take') as HTMLButtonElement
+    const weapon = nearby.find((l) => l.weapon)?.weapon
+    take.hidden = !weapon || wheel || result || !q.hp
+    if (weapon) {
+      take.disabled = !!(q.guns[1] && q.guns[2])
+      const label = take.disabled ? 'Slots full · Drop in Craft' : 'Take · ' + recipes[weapon.id].name
+      if (take.textContent !== label) take.textContent = label
+    }
+  }
+  const showScores = result || scores || touch?.scores
+  el('scores').hidden = !showScores
+  if (showScores) {
     html(
       'scores',
       '<h2>' +
@@ -369,7 +413,7 @@ function hud(state: State, q: Player, t: number) {
           ? 'Next round in ' + clock(state.time)
           : join.practice
             ? 'Solo practice'
-            : 'Room ' + code + ' • Esc to invite'),
+            : 'Room ' + code + (touch ? ' • Menu to invite' : ' • Esc to invite')),
     )
   }
 }
@@ -381,14 +425,17 @@ function drawWheel() {
   if (!p) return
   const q = p,
     recipe = recipes[selected[0] * 12 + (selected[1] - 3) * 4 + (selected[2] < 0 ? 0 : selected[2] - 5)]
+  const gun = equipped(q)
   const reason =
     q.guns[1] && q.guns[2]
-      ? 'Drop a gun [G]'
+      ? touch
+        ? gun ? 'Slots full' : 'Equip a gun to drop'
+        : 'Drop a gun [G]'
       : !recipe.needs.every((n) => q.bag[n])
         ? 'Missing parts'
         : q.craft
           ? 'Building…'
-          : 'Build [Enter]'
+          : ''
   const content =
     parts
       .map((n, i) => {
@@ -426,10 +473,15 @@ function drawWheel() {
     '<br>Base + module<br>' +
     ['Optional modifier', 'Tape • larger mag', 'Spring • faster', 'Battery • damage'][recipe.mod] +
     '<button id="build" ' +
-    (reason.startsWith('Build ') ? '' : 'disabled') +
+    (reason ? 'disabled' : '') +
     '>' +
-    reason +
-    '</button><br>Q • Close</div>'
+    (reason || (touch ? 'Build' : 'Build [Enter]')) +
+    '</button>' +
+    (touch
+      ? (gun ? '<button id="drop">Drop ' + recipes[gun.id].name + '</button>' : '') +
+        '<button id="close-craft">Close</button>'
+      : '<br>Q • Close') +
+    '</div>'
   if (el('wheel').dataset.content === content) return
   el('wheel').dataset.content = content
   html('wheel', content)
@@ -444,6 +496,14 @@ function drawWheel() {
           drawWheel()
         }),
     )
+  if (touch) {
+    el('close-craft').onclick = resume
+    if (gun) {
+      el('drop').onclick = () => {
+        tap |= codes.KeyG
+      }
+    }
+  }
   el('build').onclick = () => {
     craft = recipe.id
     resume()
@@ -460,25 +520,12 @@ function toggle() {
   if (!bag[selected[1]]) selected[1] = [3, 4, 5].find((i) => bag[i]) ?? 3
   if (!bag[selected[2]]) selected[2] = -1
   wheel = true
-  keys &= ~192
+  touch?.reset()
+  keys &= ~(primary | heavy)
   tap = 0
   unlock()
   el('wheel').hidden = false
   drawWheel()
-}
-const codes: Record<string, number> = {
-  KeyW: 1,
-  KeyS: 2,
-  KeyA: 4,
-  KeyD: 8,
-  ShiftLeft: 16,
-  Space: 32,
-  KeyE: 256,
-  KeyG: 512,
-  KeyR: 1024,
-  Digit1: 2048,
-  Digit2: 4096,
-  Digit3: 8192,
 }
 window.addEventListener('keydown', (e) => {
   if (!g || paused || e.ctrlKey || e.altKey || e.metaKey) return
@@ -507,25 +554,31 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'Tab') scores = false
 })
 window.addEventListener('blur', clear)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clear()
+})
 document.addEventListener('pointerlockchange', () => {
-  if (!document.pointerLockElement && g && !wheel && !paused) pause()
+  if (!touch && !document.pointerLockElement && g && !wheel && !paused) pause()
 })
 game.addEventListener('contextmenu', (e) => e.preventDefault())
 game.addEventListener('mousedown', (e) => {
-  if (wheel || paused) return
+  if (touch || wheel || paused) return
   if (!document.pointerLockElement) {
     lock()
     return
   }
-  const bit = e.button === 0 ? 64 : e.button === 2 ? 128 : 0
+  const bit = e.button === 0 ? primary : e.button === 2 ? heavy : 0
   keys |= bit
   tap |= bit
 })
-window.addEventListener('mouseup', (e) => (keys &= ~(e.button === 0 ? 64 : 128)))
+window.addEventListener('mouseup', (e) => (keys &= ~(e.button === 0 ? primary : heavy)))
+function aim(dx: number, dy: number) {
+  if (!p || wheel || paused) return
+  p.yaw += dx * settings.sensitivity
+  p.pitch = clamp(p.pitch - dy * settings.sensitivity, -1.5, 1.5)
+}
 document.addEventListener('mousemove', (e) => {
-  if (!p || wheel || paused || !document.pointerLockElement) return
-  p.yaw += e.movementX * 0.00045 * settings.sensitivity
-  p.pitch = clamp(p.pitch - e.movementY * 0.00045 * settings.sensitivity, -1.5, 1.5)
+  if (document.pointerLockElement) aim(e.movementX * 0.00045, e.movementY * 0.00045)
 })
 function frame(t: number) {
   requestAnimationFrame(frame)
@@ -535,7 +588,13 @@ function frame(t: number) {
   const frames: Input[] = []
   while (bank >= DT) {
     bank -= DT
-    const input = { seq: ++seq, keys: keys | tap, yaw: p.yaw, pitch: p.pitch, craft }
+    const input = {
+      seq: ++seq,
+      keys: keys | tap | (touch?.sample() ?? 0),
+      yaw: p.yaw,
+      pitch: p.pitch,
+      craft,
+    }
     tap = 0
     craft = undefined
     if (p.hp && g.phase !== 'results') {

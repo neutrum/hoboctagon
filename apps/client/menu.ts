@@ -1,3 +1,4 @@
+import { touchMode } from './input.ts'
 import { cast } from '../../packages/shared.ts'
 import { settings, audio, tone } from './audio.ts'
 export const el = (id: string) => document.getElementById(id)!
@@ -27,7 +28,7 @@ export function options(back: () => void, resize: () => void) {
       .map(
         (key, i) =>
           '<label>' +
-          ['Master volume', 'Music', 'Mouse sensitivity'][i] +
+          ['Master volume', 'Music', touchMode ? 'Aim sensitivity' : 'Mouse sensitivity'][i] +
           '<input type="range" id="' +
           key +
           '" min="' +
@@ -65,7 +66,11 @@ export function options(back: () => void, resize: () => void) {
             '></label>',
         )
         .join('') +
-      '<p class="help">WASD move · Shift sprint · Space jump<br>Mouse aim · LMB strike · RMB heavy attack<br>Q craft · E take weapon · G drop · R reload<br>1–3 weapons · Tab scores · Esc menu</p><button id="done" class="action primary">Done</button>',
+      '<p class="help">' +
+      (touchMode
+        ? 'Left stick to move, push to the edge to sprint.<br>Drag to aim, even while holding Fire or Alt.<br>Tap a weapon to equip it. Open Craft to build or drop a gun. Hold the trophy for scores.'
+        : 'WASD move · Shift sprint · Space jump<br>Mouse aim · LMB strike · RMB heavy attack<br>Q craft · E take weapon · G drop · R reload<br>1–3 weapons · Tab scores · Esc menu') +
+      '</p><button id="done" class="action primary">Done</button>',
     back,
   )
   panel.oninput = () => {
@@ -117,7 +122,8 @@ export function menu(start: (name: string, skin: number, room: string, practice:
   save()
   document.addEventListener(
     'click',
-    () => {
+    (e) => {
+      if ((e.target as Element).closest('#touch-pad')) return
       audio()
       tone(170, 0.08)
     },
@@ -128,6 +134,7 @@ export function menu(start: (name: string, skin: number, room: string, practice:
     settings.muted = !settings.muted
     save()
   }
+  el('full').hidden = !document.fullscreenEnabled
   el('full').onclick = () => {
     void (
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
@@ -162,9 +169,11 @@ export function menu(start: (name: string, skin: number, room: string, practice:
           )
           .join('') +
         '</div><p class="error" id="error"></p><p class="help">' +
-        (solo
-          ? '2 • The Landlord   /   3 • Slovak Railgun'
-          : 'Free-for-all · 2–8 players · 30 frags or 10 min') +
+        (touchMode
+          ? 'Move with the stick · Drag to aim · Hold Fire to shoot'
+          : solo
+            ? '2 • The Landlord   /   3 • Slovak Railgun'
+            : 'Free-for-all · 2–8 players · 30 frags or 10 min') +
         '</p><button class="primary action" id="go">' +
         (join ? 'Join fight' : solo ? 'Start practice' : 'Open room') +
         '</button></form>',

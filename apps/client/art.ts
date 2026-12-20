@@ -371,7 +371,11 @@ export function drawWeapon(
     const bob = Math.min(5, Math.hypot(p.vx, p.vz) * 0.55),
       dim = weapons.width / 2
     c.save()
-    c.translate(473 + Math.sin(t * 0.012) * bob, 373 + Math.sin(t * 0.024) * bob + (p.craft ? 65 : 0))
+    // Keep the wrench and the hand in frame on a narrow phone.
+    const grip = 320 + Math.min(153, c.canvas.width / scale * 0.28)
+    c.translate(grip + Math.sin(t * 0.012) * bob, 373 + Math.sin(t * 0.024) * bob + (p.craft ? 65 : 0))
+    const size = Math.min(1, 0.6 + 0.4 * c.canvas.width / c.canvas.height)
+    c.scale(size, size)
     c.rotate(0.24 - swing * 1.35)
     c.drawImage(weapons, 2, 3, dim - 5, dim - 5, -110, -210, 210, 210)
     c.restore()

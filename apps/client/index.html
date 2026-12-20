@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Hoboctagon • Bratislava Deathmatch</title>
     <link rel="icon" href="/icon.svg" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/touch.css" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -88,7 +89,7 @@
         </nav>
       </section>
       <footer>
-        <span id="status">Connecting</span><span class="version">v0.2.3</span
+        <span id="status">Connecting</span><span class="version">v0.2.4</span
         ><span class="map"
           ><svg><use href="#pin" /></svg>Pentagon, Vrakuňa <b>/</b> Bratislava</span
         >
@@ -106,6 +107,51 @@
       <div id="hud"></div>
       <div id="prompt"></div>
       <div id="center"></div>
+      <div id="touch-pad" hidden>
+        <div class="match-buttons">
+          <button id="touch-menu" data-input="click" aria-label="Match menu">
+            <svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></svg>
+          </button>
+          <button data-input="scores" aria-label="Hold for scores">
+            <svg viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>
+          </button>
+        </div>
+        <button id="touch-craft" data-input="click">
+          <svg viewBox="0 0 24 24"><path d="m3 19 11-11 3 3L6 22zM9 5l3-3 10 10-3 3z" fill="currentColor" stroke-width="1"/></svg>
+          Craft
+        </button>
+        <div id="stick" data-input="move" aria-label="Move">
+          <svg viewBox="0 0 100 100">
+            <path d="m43 16 7-6 7 6m-14 6 7-6 7 6" class="sprint-mark"/>
+            <path d="m15 44-5 6 5 6m70-12 5 6-5 6M44 85l6 5 6-5"/>
+          </svg>
+          <i></i>
+        </div>
+        <button data-input="KeyE" id="take" hidden></button>
+        <div class="touch-slots">
+          <button data-input="Digit1"><b>1</b><span>Wrench</span></button>
+          <button data-input="Digit2"><b>2</b><span></span></button>
+          <button data-input="Digit3"><b>3</b><span></span></button>
+        </div>
+        <div class="combat-buttons">
+          <button data-input="Space" aria-label="Jump">
+            <svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M4 20l8-7 8 7" stroke-width="4"/></svg>
+            Jump
+          </button>
+          <button data-input="fire">
+            <svg><use href="#target"/></svg>
+            Fire
+          </button>
+          <button data-input="heavy" aria-label="Heavy attack">
+            <svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-13h-7z" fill="currentColor" stroke-width="1.5"/></svg>
+            Alt
+          </button>
+          <button data-input="KeyR" aria-label="Reload">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1 6M20 3v8h-8" stroke-width="3"/></svg>
+            Load
+          </button>
+        </div>
+      </div>
       <div id="wheel" hidden></div>
       <div id="scores" class="panel" hidden></div>
     </section>
